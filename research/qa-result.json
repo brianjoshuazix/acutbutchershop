@@ -1,0 +1,18 @@
+{
+  "data": {
+    "title": "A Cut Above | Your Neighborhood Butcher, Santa Monica",
+    "width": 1440,
+    "viewport": 1440,
+    "images": [],
+    "webgl": true,
+    "gallery": 40,
+    "hero": "http://127.0.0.1:5173/assets/gallery-40.jpg",
+    "counterTransform": "matrix(1, 0, 0, 1, -757.912, 0)",
+    "mobile": {
+      "width": 390,
+      "viewport": 390
+    },
+    "reducedMotionCanvas": 0
+  },
+  "errors": []
+}

@@ -1,0 +1,25 @@
+import { chromium } from '@playwright/test';
+import fs from 'node:fs/promises';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}});
+await page.goto('https://www.acabutchershop.com/gallery',{waitUntil:'domcontentloaded',timeout:45000});
+await page.waitForTimeout(10000);
+await page.locator('footer').scrollIntoViewIfNeeded().catch(()=>{});
+await page.waitForTimeout(3000);
+await page.screenshot({path:'research/original.png',fullPage:false});
+console.log('Frames',page.frames().map(f=>f.url()));
+const data=(await Promise.all(page.frames().map(frame=>frame.evaluate(()=>[...document.querySelectorAll('*')].flatMap(i=>{const bg=getComputedStyle(i).backgroundImage;const src=i.tagName==='IMG'?i.src:bg.match(/url\(["']?([^"')]+)/)?.[1];return src?.includes('wixstatic.com/media')?[{src:src.split('/v1/')[0],alt:i.alt||i.getAttribute('aria-label')||i.parentElement?.getAttribute('aria-label')||''}]:[]})).catch(()=>[])))).flat();
+const entries=[...new Map(data.map(i=>[i.src,i])).values()];
+const manifest=JSON.parse(await fs.readFile('research/assets.json','utf8'));
+await Promise.all(entries.map(async(item,index)=>{
+ if(manifest.some(i=>i.original===item.src))return;
+ const name='gallery-'+String(index).padStart(2,'0')+'.'+(item.src.match(/\.(jpg|jpeg|png|gif|webp)/i)?.[1]||'jpg');
+ const res=await fetch(item.src);if(!res.ok)throw Error(item.src);
+ await fs.writeFile('public/assets/'+name,Buffer.from(await res.arrayBuffer()));
+ manifest.push({...item,original:item.src,page:'gallery',local:'/assets/'+name});
+}));
+await fs.writeFile('research/assets.json',JSON.stringify(manifest,null,2));
+await fs.writeFile('public/assets/manifest.json',JSON.stringify(manifest,null,2));
+console.log(JSON.stringify(entries,null,2));
+console.log('Colors',await page.evaluate(()=>[...new Set([...document.querySelectorAll('*')].map(i=>getComputedStyle(i).color))].slice(0,30)));
+await browser.close();

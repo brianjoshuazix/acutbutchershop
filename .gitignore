@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.sites-local/
+research/*.html
+research/*.png
+test-results/
+playwright-report/
+*.tar.gz
+*.tar
