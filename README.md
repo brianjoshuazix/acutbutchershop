@@ -15,7 +15,7 @@ Build with `npm.cmd run build`. Serve the production build with `npm.cmd run pre
 
 - Original crossed-cleaver logo, both Eddy Shin photographs, and all 40 unique photographs from the original gallery. Local assets and source URLs are recorded in `public/assets/manifest.json`.
 - Shop address, telephone, email, both sets of hours, first-Tuesday closure, parking directions, social links, original newsletter destination, and Eddy’s biography.
-- Three.js shader-based photographic hero with pointer parallax and scroll-controlled zoom and depth.
+- Full-bleed hero using the supplied Rustic Aged Ribeye with Rosemary image, with GSAP entrance and gentle scroll parallax.
 - GSAP ScrollTrigger scrub animations, desktop pinned horizontal product showcase, photo parallax, scroll reveals, and animated marquee.
 - Mobile swipeable showcase, expandable full gallery, keyboard-accessible lightbox and dialogs, mobile menu, and reduced-motion behavior.
 
@@ -23,7 +23,7 @@ Build with `npm.cmd run build`. Serve the production build with `npm.cmd run pre
 
 Business content was checked against the original home, butcher, menu, gallery, and contact pages on December 7, 2026 (Asia/Singapore). New editorial headings and connecting copy support the redesign.
 
-The original site currently reports an internet outage affecting telephone service and online ordering. This design preserves that information in the ordering dialog and visit section and links to the original notice. It does not invent a menu, prices, checkout, or an ordering integration. Review this temporary notice when the business restores service.
+The original menu page now links to Toast pickup ordering. The menu dialog contains 42 listed items across sandwiches, specials, sides/broth, and drinks/chips, with prices checked against the linked Toast menu. The original two-page printed menu embedded on the official site is also saved locally at public/assets/original-sandwich-menu.pdf and linked from the dialog. Prices are a dated snapshot; availability and allergen details should be confirmed with the shop or Toast. No checkout is simulated locally.
 
 The original brand's charcoal, light neutrals, warm photographic browns, and red accents inform the updated palette. The main red is deepened to burgundy for the redesign. The original logo is preserved.
 
@@ -32,3 +32,35 @@ The original brand's charcoal, light neutrals, warm photographic browns, and red
 `node research/qa.mjs` runs browser checks against the local server on port 5173: desktop/mobile overflow, runtime errors, Three.js canvas, horizontal scroll transform, full-gallery expansion, lightbox navigation and Escape dismissal, ordering dialog, mobile menu, and reduced motion. The source extraction scripts are kept in `research/` for asset provenance.
 
 This is an independent preview; the original business domain is unchanged.
+
+## Interactive 3D additions
+
+- src/models.js contains reusable procedural Three.js models: marbled ribeye, sausage links, baguette sandwich, steel cleaver, wooden board, rosemary, and stocked glass display counters.
+- The home cutting scene and default expanded view show a scroll-driven ribeye cutting sequence. The original block inspector remains at `/expandedview/?mode=inspect&cut=ribeye`.
+- The shop guide is a cutaway miniature with four selectable hotspots, drag rotation, a top camera, and reset. It includes the original logo, counters, workbench, shelves, pendant lamps, street, and rear parking.
+- The interior layout is illustrative and explicitly labeled approximate. The original website supplies photographs and access information, but no measured floor plan. Address, front street, rear parking, and alley access from Chelsea Ave are sourced facts.
+- Both scenes load near the viewport, cap pixel density, pause offscreen, and release GPU resources. Reduced-motion visitors retain manual 3D controls without automatic GSAP scene movement. The shop guide and menu remain usable without WebGL.
+- Menu search, category filters, external Toast ordering, accessible dialog focus handling, and the original PDF are implemented in src/menu.js and src/menu-data.js.
+- Run node research/experiences-qa.mjs against the local development server to exercise 3D scenes, asset switching, map hotspots and cameras, the menu, mobile layouts, reduced motion, and the PDF.
+
+## Cutting experience and expanded viewer
+
+The home cutting section and `/expandedview/` share a live Three.js/WebGL scene. GSAP ScrollTrigger scrubs a reversible timeline: lift the butcher cleaver from the board, press through the loin with a short forward draw, open the cut behind the blade, release three portions, lift clear of the remaining loin, and settle the cleaver back onto the board. The edge reaches the board before a portion separates. Chapter buttons, a keyboard-accessible range control, and replay provide manual navigation. Reduced-motion visitors use those controls without scroll animation; unavailable WebGL falls back to a photograph and readable chapter content.
+
+`src/cutting-models.js` builds an irregular subdivided loin, a fat cap, original gallery photography on cut faces, exterior detail sampled from the supplied image, GLSL tissue shading, PBR materials, local compression, and a kerf that opens above the blade. The board includes worn grain, rosemary, salt, and pepper. `src/cutting-scene.js` manages the cleaver motion, settling portions, environment lighting, contact shadows, and timeline. The geometry is an artistic food visualization.
+
+`src/cleaver-model.js` builds a broad butcher cleaver inspired by the supplied reference: an extruded blade with a real hanging hole, a thick spine, a ground edge tapering to a thin apex, an exposed steel tang, two sculpted black handle scales, elongated pins, a polished bolster, and an etched maker mark. PBR steel uses fine brushing and a dedicated studio environment for changing metal reflections. The cleaver rests at a slight angle to account for the handle thickness. Its environment render target is disposed when leaving the page.
+
+The earlier inspector remains at `/expandedview/?mode=inspect&cut=ribeye`, with asset selection, rotation, zoom, cameras, hotspots, optional auto spin, reset, and fullscreen where supported. Automatic movement respects reduced motion. Vite builds separate home and expanded HTML entries; `/expandedview` redirects to the slash URL while retaining queries.
+
+## Hero
+
+The hero uses the supplied image at `public/assets/rustic-aged-ribeye-rosemary.png`. It preserves the original logo, palette, oversized heading, menu button, and cutting-experience link. Typography is bounded by viewport width and height to keep the actions clear. `src/hero.js` manages entrance and photograph parallax. The floating knife module and scroll layer have been removed; the animated knife appears within the cutting scene.
+
+## Current browser checks
+
+Typography and responsive layout are coordinated in `src/typography.css` and `src/hero.css`. Both pages load `src/styles.css` to preserve the same stylesheet order in development and production. Body copy uses a 16px baseline, section headings scale with the viewport, and the hero keeps its headline, supporting copy, and actions in grid flow.
+
+Run `node research/typography-qa.mjs` for responsive geometry, menu search and keyboard navigation, cutting captions, 200% text sizing, and the animated hero. Set `QA_URL` to a production preview URL to check the built site. Screenshots and the JSON report are saved under `research/`.
+
+Run `node research/hero-qa.mjs`, `node research/cutting-qa.mjs`, and `node research/hero-fallback-qa.mjs` against port 5173. These check the supplied image, eight responsive hero layouts, menu and cutting links, blade contact before separation, three cuts, reverse scrolling, keyboard and chapter controls, mobile layout, reduced motion, and WebGL fallback. `node research/cleaver-qa.mjs` checks the cleaver render, blade dimensions, and raycasts through the hanging hole and adjacent steel. Runtime and shader errors fail the main checks.

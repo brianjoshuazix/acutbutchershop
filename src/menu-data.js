@@ -1,0 +1,56 @@
+// Factual menu names and listed prices from the ordering destination linked by
+// acabutchershop.com/menu. Snapshot checked 2026-12-07, Asia/Singapore.
+export const ORDER_URL='https://order.toasttab.com/online/a-cut-above-butcher-shop-2453-santa-monica-blvd';
+export const MENU_SOURCE={url:ORDER_URL,checked:'December 7, 2026'};
+export const menuCategories=[
+  {id:'sandwiches',label:'Sandwiches',items:[
+    {name:'Turkey Sandwich',price:17,note:'Turkey · bacon · slaw · baguette'},
+    {name:'Roast Beef Sandwich',price:17,note:'Grass-fed beef · Swiss · horseradish'},
+    {name:'Salumi Sandwich',price:17,note:'Italian cured meats · provolone'},
+    {name:'Steak Banh Mi',price:17,note:'Lemongrass steak · eggs · pickles'},
+    {name:'Pastrami Sandwich',price:17,note:'Pastrami · Swiss · rye'},
+    {name:'Cubano Sandwich',price:17,note:'Kurobuta pork · ham · baguette'},
+    {name:'Half Pound Burger',price:17,note:'8 oz patty · blue cheese · brioche'},
+    {name:'BBQ Pulled Pork Sandwich',price:17,note:'Kurobuta pork · chipotle BBQ'},
+    {name:'Hot Wings',price:15,note:'Jidori chicken · ranch'},
+    {name:'BCR Hot Dog',price:10},
+    {name:'Sausage of the Day Sandwich',price:14,note:'Ask the shop for today’s sausage'},
+    {name:'Breakfast Sandwich',price:15,note:'Choice of sausage, ham, or bacon'},
+    {name:'BLT',price:17},
+    {name:'Westside Grazer - Veggie',price:15,note:'Vegetables · provolone · rye'},
+    {name:'Italian Beef Sandwich',price:17,note:'Roast beef · broth · giardiniera'},
+  ]},
+  {id:'specials',label:'Specials',items:[
+    {name:'Lamb & Beef Gyro Special',price:18},
+    {name:'Fried Chicken Sandwich Special',price:17},
+    {name:'Porchetta Sandwich Special',price:17},
+    {name:'Taco - Barbacoa',price:3.5},
+    {name:'Taco - Galbi',price:3.5},
+    {name:'Heirloom Gazpacho · 16 oz',price:8.5},
+    {name:'G/F Beef Chili · 16 oz',price:11.75},
+    {name:'Pork Chili Verde · 16 oz',price:11.75},
+    {name:'BBQ Spare Ribs Special',price:16.99},
+  ]},
+  {id:'sides',label:'Sides & broth',items:[
+    {name:'Arugula Salad',price:15},
+    {name:'Fries with Garlic Salt & Chipotle Aioli',price:8},
+    {name:'G/F Beef Broth · 8 oz',price:6},
+    {name:'Chicken Broth · 8 oz',price:6},
+    {name:'G/F Beef Elixir · 8 oz',price:7},
+    {name:'Chicken Elixir · 8 oz',price:7},
+  ]},
+  {id:'drinks',label:'Drinks & chips',items:[
+    {name:'Boylan Root Beer',price:4},
+    {name:'Boylan Ginger Ale',price:4},
+    {name:'Coca-Cola · can',price:2.5},
+    {name:'Diet Coke · can',price:2.55},
+    {name:'Ocha Unsweetened Green Tea',price:4},
+    {name:'San Pellegrino · 500 ml',price:3},
+    {name:'San Pellegrino · flavored can',price:3},
+    {name:'Sprite · can',price:2.5},
+    {name:'Voss + Aquamin',price:4},
+    {name:'Torres Chips · assorted flavors',price:4.5},
+    {name:'Kettle Chips · 2 oz',price:2.5},
+    {name:'Miss Vickie’s Chips · 1⅜ oz',price:2},
+  ]},
+];

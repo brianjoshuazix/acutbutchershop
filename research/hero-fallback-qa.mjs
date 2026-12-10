@@ -1,0 +1,10 @@
+﻿import {chromium,expect} from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(/webgl/i.test(type))return null;return original.call(this,type,...args);};});
+await page.goto('http://127.0.0.1:5173',{waitUntil:'networkidle'});
+await expect(page.locator('#hero-knife-layer')).toHaveCount(0);expect(await page.locator('#hero-image').evaluate(img=>img.complete&&img.naturalWidth===1810)).toBe(true);
+await page.locator('.hero-menu-link').click();await expect(page.locator('#order-dialog')).toBeVisible();await page.keyboard.press('Escape');
+await page.locator('.hero-new-actions a').click();await expect(page.locator('[data-cutting-canvas]')).toHaveAttribute('data-scene-state','unavailable');
+await page.locator('[data-cut-chapter="1"]').click();await expect(page.locator('[data-cut-count]')).toHaveText('3');await page.locator('[data-cut-replay]').click();await expect(page.locator('[data-cut-count]')).toHaveText('0');
+console.log('WebGL disabled: supplied hero image, menu dialog, cutting fallback, manual chapters and reset passed.');await browser.close();

@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+let home=await fs.readFile('index.html','utf8');
+const start=home.indexOf('    <section class="block-section section-pad"');
+const end=home.indexOf('    <section class="butcher section-pad"',start);
+if(start<0||end<0)throw Error('Unable to locate the existing block section');
+home=home.slice(0,start)+'    <section class="block-section cutting-section" id="the-block" data-cutting-mount aria-label="The craft of cutting meat in 3D"><h2>THE CRAFT, IN MOTION.</h2><p>Scroll down to see a whole cut slowly become three portions.</p></section>\n'+home.slice(end);
+await fs.writeFile('index.html',home);
+let expanded=await fs.readFile('expandedview/index.html','utf8');
+expanded=expanded.replace('<body class="expanded-body">','<body class="expanded-body">\n  <div id="cutting-page"></div>');
+expanded=expanded.replace('<main class="expanded-shell" data-block-root>','<main class="expanded-shell" data-block-root hidden>');
+expanded=expanded.replace('Explore A Cut Above’s butcher block in an immersive 3D view. Rotate, zoom, and get a closer look at the craft.','Watch a whole cut of beef become individual portions in a scroll-driven, realistic 3D cutting experience.');
+await fs.writeFile('expandedview/index.html',expanded);

@@ -1,7 +1,274 @@
-/* Keep the editorial typography readable on every screen. */
-.hero h1>span{overflow:visible}
-.topbar{font-size:12px;letter-spacing:1.2px}.brand small{font-size:12px;letter-spacing:2px}.header nav>a{font-size:14px;letter-spacing:.5px}.button,.header .button,.hero-description .button{font-size:14px;letter-spacing:.3px}.hero-description{max-width:355px}.hero-top,.hero-bottom{font-size:12px;letter-spacing:1px}.hero-stamp small{font-size:12px;letter-spacing:1px}.hero-stamp{width:140px;height:140px}.eyebrow{font-size:13px;letter-spacing:1px}.intro-bottom p,.craft-heading p,.cut-card>p,.butcher-story>p,.sandwich-content p,.gallery-heading p,.parking p,.shop-notice p,.order-dialog>p{font-size:16px}.text-link,.counter-footer,.cut-label,.cut-caption>span,.portrait-caption,.butcher-story cite,.sandwich-note,.gallery-actions>span,.closure-note,.footer-brand>span,.footer-links,.footer-bottom,.dialog-source,.shop-notice>a{font-size:12px}.cut-label{letter-spacing:.4px}.cut-caption>span{font-size:12px;max-width:120px}.visit-info h3,.shop-notice summary{font-size:14px;letter-spacing:.6px}.hours-grid p{font-size:14px}.portrait-caption{font-size:12px;gap:15px}.sandwich-note{letter-spacing:.6px}.visit-heading .eyebrow{font-size:12px}.newsletter .eyebrow{font-size:12px}.lightbox figcaption{font-size:14px}.footer-brand>span{letter-spacing:1.2px}.footer-bottom{letter-spacing:.3px}
-@media(max-width:1200px){.header nav{gap:18px}.header .button{font-size:12px;padding:16px;gap:12px}.brand>span{font-size:20px}.brand small{font-size:10px}.header nav>a{font-size:12px}.hero-description .button{font-size:12px}.hero-stamp{width:120px;height:120px}.hero-stamp small{font-size:10px}.intro-bottom{flex-wrap:wrap;gap:15px}.intro-bottom p{max-width:100%}.cut-caption{flex-direction:column;gap:8px}.cut-caption>span{max-width:none;text-align:left}.butcher{gap:7%}.butcher-portrait>img:first-child{height:650px}.butcher-story>p{font-size:15px}.portrait-caption{font-size:10px}.hours-grid p{font-size:14px}.gallery-full .gallery-item{height:260px}.newsletter .button{font-size:12px}.footer-links{gap:22px}.footer-bottom{font-size:11px}}
-@media(min-width:1001px) and (max-height:950px){.craft-heading{padding-top:40px;padding-bottom:30px}.craft-heading h2{font-size:64px;margin-top:14px}.cut-photo{height:clamp(230px,36vh,350px)}.cut-caption{padding-top:18px}.counter-footer{padding-top:24px;padding-bottom:24px}.craft-heading p{font-size:14px}.cut-card>p{font-size:14px}}
-@media(max-width:1000px){.header nav>a{font-size:16px}.header .button{font-size:13px}.hero-description{max-width:275px}.hero-top,.hero-bottom{font-size:10px}.hero-description .button{white-space:normal;font-size:12px;gap:12px}.hero-stamp{width:110px;height:110px}.hero-stamp small{font-size:10px}.butcher{grid-template-columns:1fr;gap:55px}.butcher-portrait{width:75%;margin:0 auto;max-width:500px}.butcher-portrait>img:first-child{height:580px}.butcher-story h2{font-size:65px}.butcher-story>p{max-width:100%;font-size:16px}.portrait-caption{font-size:11px}.visit-heading .eyebrow{font-size:12px}.hours-grid{gap:25px}.visit-heading h2{font-size:15vw}.counter-hint:after{font-size:12px}.gallery-actions>span{max-width:200px}.newsletter .button{font-size:12px;max-width:290px}.footer-bottom{font-size:10px}}
-@media(max-width:650px){.topbar{font-size:10px;letter-spacing:.6px}.header .brand small{font-size:10px}.hero{min-height:730px}.hero-copy{gap:24px;bottom:100px}.hero-description{max-width:none}.hero-description p{font-size:16px}.hero-description .button{font-size:12px;padding:19px 16px;gap:18px}.hero-top{font-size:9px;letter-spacing:.6px}.hero-top>span:first-child{max-width:165px}.hero-top>span:last-child{max-width:115px}.hero-bottom{font-size:9px;letter-spacing:.3px}.hero-bottom>span{max-width:170px}.scroll-cue>span:first-child{max-width:100px}.hero-stamp{width:96px;height:96px;top:85px}.hero-stamp small{font-size:9px}.hero-stamp span{font-size:17px}.eyebrow{font-size:12px}.intro h2{font-size:10.2vw}.intro-bottom .text-link{margin-top:15px}.craft-heading p{font-size:16px}.cut-label{font-size:10px}.cut-caption h3{font-size:32px}.cut-caption>span{font-size:12px}.cut-card>p{font-size:16px}.counter-footer{font-size:10px}.counter-hint:after{font-size:10px}.butcher-portrait{width:100%;max-width:440px}.butcher-portrait>img:first-child{height:490px}.butcher-story h2{font-size:13vw}.portrait-caption{font-size:10px}.butcher-story blockquote{font-size:27px}.sandwich-content p{font-size:16px}.sandwich-content .button{font-size:13px}.sandwich-note{font-size:10px;max-width:220px}.sandwich-seal{bottom:7%}.gallery-heading p{font-size:16px}.gallery-actions>span{max-width:none;font-size:11px}.gallery-actions .button{font-size:12px}.visit-heading .button{font-size:14px}.visit-info h3{font-size:13px}.hours-grid{grid-template-columns:1fr;gap:25px}.hours-grid h3{font-size:13px}.hours-grid p{flex-direction:row;font-size:14px;max-width:100%}.closure-note{font-size:12px}.newsletter .eyebrow{font-size:11px}.newsletter>.button{max-width:none;font-size:12px;gap:15px}.footer-links{font-size:12px;gap:20px}.footer-bottom{font-size:9px}.order-dialog>p{font-size:16px}.order-dialog .button{font-size:13px}.lightbox figcaption{font-size:12px}}
+/* Shared type and layout rules, loaded after component styles. */
+:root {
+  --page-gutter: clamp(20px, 5.2vw, 112px);
+  --section-space: clamp(64px, 7vw, 112px);
+  --type-section: clamp(2.5rem, 1.5rem + 3vw, 4.75rem);
+  --type-card: clamp(1.75rem, 1.25rem + 1.2vw, 2.5rem);
+  --muted: #706e65;
+}
+body { font-size: 1rem; line-height: 1.65; }
+h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
+p { text-wrap: pretty; }
+h2 { font-size: var(--type-section); line-height: 1.02; letter-spacing: -.02em; }
+.section-pad { padding: var(--section-space) var(--page-gutter); }
+.eyebrow { font-size: .75rem; line-height: 1.6; letter-spacing: .075em; }
+.button { min-height: 48px; font-size: .8125rem; line-height: 1.5; letter-spacing: .025em; padding: 16px 22px; gap: 20px; text-align: center; }
+.text-link { min-height: 44px; font-size: .75rem; line-height: 1.5; letter-spacing: .04em; white-space: normal; }
+.text-link > span { flex-shrink: 0; }
+.topbar { font-size: .6875rem; letter-spacing: .07em; line-height: 1.6; }
+.header { padding-inline: var(--page-gutter); gap: 24px; }
+.brand small { font-size: .6875rem; letter-spacing: .14em; }
+.header nav { gap: clamp(16px, 1.8vw, 30px); }
+.header nav > a { font-size: .75rem; letter-spacing: .035em; white-space: nowrap; }
+.header .button { font-size: .75rem; flex-shrink: 0; }
+.menu-toggle { width: 44px; flex-shrink: 0; align-items: center; }
+.header nav.is-open { max-height: calc(100dvh - 85px); overflow-y: auto; overscroll-behavior: contain; }
+.intro { grid-template-columns: minmax(170px, .75fr) minmax(0, 2fr); gap: clamp(28px, 4vw, 64px); }
+.hero-journey .intro h2, .intro h2, .craft-heading h2, .butcher-story h2,
+.gallery-heading h2, .map-heading h2, .block-section-heading h2, .newsletter h2 {
+  font-size: var(--type-section); line-height: 1.02; letter-spacing: -.02em;
+}
+.intro-bottom { gap: 24px 40px; margin-top: 28px; align-items: flex-start; flex-wrap: wrap; }
+.intro-bottom p { flex: 1 1 300px; max-width: 48ch; }
+.intro-bottom .text-link { flex-shrink: 0; }
+.intro-bottom p, .craft-heading p, .cut-card > p, .butcher-story > p,
+.sandwich-content p, .gallery-heading p, .map-heading p, .parking p, .shop-notice p {
+  font-size: 1rem; line-height: 1.75;
+}
+.craft-heading, .gallery-heading, .map-heading, .block-section-heading {
+  gap: 24px 48px; align-items: flex-end;
+}
+.craft-heading { padding-bottom: 36px; }
+.craft-heading > *, .gallery-heading > *, .map-heading > *, .butcher > *,
+.visit > *, .newsletter > *, .map-guide > * { min-width: 0; }
+.craft-heading p, .gallery-heading > div:last-child, .map-heading > div:last-child { max-width: 38ch; }
+.craft-heading h2, .gallery-heading h2, .map-heading h2 { margin-top: 18px; }
+.cut-caption { align-items: flex-start; flex-direction: column; gap: 8px; padding-top: 20px; }
+.cut-caption h3 { font-size: var(--type-card); line-height: 1.1; }
+.cut-caption > span { font-size: .75rem; line-height: 1.5; letter-spacing: .04em; text-align: left; max-width: none; }
+.cut-card > p { max-width: 46ch; margin-top: 12px; }
+.cut-label { font-size: .6875rem; letter-spacing: .04em; line-height: 1.5; }
+.counter-footer { font-size: .6875rem; line-height: 1.6; letter-spacing: .05em; }
+.counter-window { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--red) var(--paper); }
+.cut-card { scroll-snap-align: start; }
+.craft.is-pinned .counter-window { overflow-x: hidden; scroll-snap-type: none; }
+.craft:not(.is-pinned) .counter-meter { display: none; }
+.craft:not(.is-pinned) .counter-footer { justify-content: space-between; }
+.craft:not(.is-pinned) .counter-hint { font-size: 0; }
+.craft:not(.is-pinned) .counter-hint::after { content: 'SWIPE OR SCROLL TO EXPLORE'; font-size: .6875rem; }
+.butcher { gap: clamp(40px, 7vw, 112px); }
+.butcher-story h2 { margin-top: 22px; }
+.butcher-story > p { max-width: 50ch; margin-top: 22px; color: #5d5c54; }
+.butcher-story blockquote { font-size: clamp(1.5rem, 1.15rem + 1vw, 2rem); line-height: 1.35; max-width: 28ch; margin-block: 28px 16px; }
+.butcher-story cite, .portrait-caption { font-size: .6875rem; line-height: 1.6; letter-spacing: .04em; }
+.portrait-caption { gap: 16px; }
+.sandwich-content { max-width: 640px; }
+.sandwich-content h2 { font-size: clamp(3rem, 2rem + 4vw, 6rem); line-height: 1; margin: 24px 0; }
+.sandwich-content p { max-width: 38ch; }
+.sandwich-note { font-size: .75rem; letter-spacing: .03em; line-height: 1.6; max-width: 35ch; }
+.sandwich-seal { pointer-events: none; }
+.gallery-actions > span { font-size: .75rem; line-height: 1.5; letter-spacing: .04em; }
+.visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 8vw, 120px); }
+.visit-heading h2 { font-size: clamp(4.5rem, 8vw, 8rem); line-height: .95; margin: 24px 0 32px; }
+.visit-star { font-size: clamp(4rem, 7vw, 7rem); right: 0; bottom: 0; }
+.visit-heading .eyebrow, .newsletter .eyebrow { font-size: .75rem; line-height: 1.6; }
+.visit-info h3, .shop-notice summary { font: 650 .8125rem/1.5 var(--sans); letter-spacing: .05em; }
+.address > a { font-size: 1rem; overflow-wrap: anywhere; }
+.address > a:first-of-type { font-size: clamp(1.125rem, 1rem + .4vw, 1.375rem); line-height: 1.65; }
+.hours-grid { grid-template-columns: 1fr; gap: 28px; }
+.hours-grid p { flex-direction: row; font-size: .875rem; line-height: 1.6; gap: 12px; max-width: 360px; white-space: normal; }
+.hours-grid p > span:last-child { text-align: right; }
+.closure-note { font-size: .8125rem; line-height: 1.65; max-width: 48ch; }
+.parking p, .shop-notice p { max-width: 48ch; }
+.shop-notice > a { font-size: .875rem; }
+.newsletter { gap: 32px; }
+.newsletter h2 { margin-top: 18px; }
+.newsletter > .button { flex-shrink: 0; }
+.footer-brand > span { font-size: .6875rem; line-height: 1.6; letter-spacing: .08em; }
+.footer-links { flex-wrap: wrap; font-size: .75rem; line-height: 1.5; gap: 12px 28px; }
+.footer-links a { padding-block: 10px; }
+.footer-bottom { flex-wrap: wrap; gap: 16px 24px; font-size: .6875rem; line-height: 1.6; letter-spacing: .02em; }
+.lightbox figcaption { font-size: .875rem; line-height: 1.5; }
+
+/* Shop guide and menu: comfortable reading sizes and controls that can wrap. */
+.map-stop-info h3 { font-size: var(--type-card); line-height: 1.08; }
+.map-stop-info p { font-size: 1rem; line-height: 1.7; }
+.map-disclaimer, .map-guide-note { font-size: .8125rem; line-height: 1.65; color: #606257; }
+.map-stops button { font-size: .8125rem; line-height: 1.5; min-height: 48px; }
+.map-stop-info .eyebrow, .map-top-label, .scene-controls > span { font-size: .6875rem; line-height: 1.5; letter-spacing: .04em; }
+.scene-controls button, .map-guide .button { font-size: .75rem; min-height: 44px; }
+.menu-cover h2 { font-size: clamp(3rem, 4.6vw, 4.75rem); line-height: 1; }
+.menu-cover > p { font-size: 1rem; line-height: 1.7; }
+.menu-cover > .eyebrow, .menu-cover-bottom, .menu-content-heading .eyebrow,
+.menu-content-heading > a, .menu-search-label, .menu-results-meta, .menu-source-link,
+.menu-bottom > p { font-size: .75rem; line-height: 1.6; letter-spacing: .02em; }
+.menu-intro { font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.25rem); line-height: 1.1; margin-block: 20px; }
+.menu-content input { font-size: 1rem; min-height: 48px; }
+.menu-tabs button { font-size: .8125rem; min-height: 44px; padding: 10px 12px; }
+.menu-group h3 { font-size: 1.625rem; line-height: 1.15; }
+.menu-group h4, .menu-price { font-size: 1rem; line-height: 1.5; }
+.menu-group li p { font-size: .875rem; line-height: 1.6; color: #606255; }
+.menu-bottom-actions { flex-wrap: wrap; gap: 12px 20px; }
+.menu-bottom .button { font-size: .8125rem; }
+.menu-content .dialog-close { width: 44px; height: 44px; top: 8px; right: 8px; }
+
+/* Keep the cutting captions in a bounded column beside the scene. */
+.cutting-copy { width: 31%; max-width: 380px; top: 19%; }
+.cutting-copy h2 { font-size: clamp(2.5rem, 3.6vw, 4rem); line-height: 1.03; margin: 18px 0 20px; }
+.cutting-description { font-size: 1rem; line-height: 1.65; max-width: 32ch; }
+.cutting-detail { font-size: .8125rem; line-height: 1.6; margin-top: 16px; }
+.cutting-step-label, .cutting-topline > span, .cutting-topline > a { font-size: .75rem; line-height: 1.5; letter-spacing: .045em; }
+.cutting-chapters button { font-size: .8125rem; line-height: 1.4; min-height: 44px; padding: 10px 14px; }
+.cutting-track > label, .cutting-footnote, .cutting-footnote button { font-size: .6875rem; line-height: 1.5; letter-spacing: .025em; }
+.cutting-footnote button { min-height: 44px; padding: 10px 0; }
+.cutting-footnote { margin-top: 10px; }
+.cutting-count > span, .cutting-motion-cue > span:last-child { font-size: .6875rem; line-height: 1.5; letter-spacing: .03em; }
+.cutting-motion-cue { bottom: 185px; }
+.cutting-page-outro h2 { font-size: var(--type-section); line-height: 1.02; }
+.cutting-page-header .expanded-brand small, .expanded-brand small { font-size: .6875rem; letter-spacing: .06em; }
+.cutting-page-header > a:last-child, .viewer-back { font-size: .75rem; line-height: 1.5; }
+.viewer-copy h1 { font-size: clamp(2.75rem, 4.8vw, 4.75rem); line-height: 1.02; }
+.viewer-copy > p { font-size: 1rem; line-height: 1.65; }
+.viewer-copy .eyebrow, .viewer-copy li, .viewer-menu-link, .viewer-cuts button,
+.viewer-views button, .viewer-topline, .viewer-bottomline { font-size: .75rem; line-height: 1.5; letter-spacing: .025em; }
+.viewer-copy .eyebrow { display: block; }
+.viewer-cuts { flex-wrap: wrap; }
+.viewer-cuts button, .viewer-views button { min-height: 44px; padding: 10px 12px; }
+.viewer-copy li { padding-block: 9px; }
+.viewer-topline { gap: 20px; }
+
+@media (max-width: 1200px) {
+  .header { gap: 16px; padding-inline: 4%; }
+  .header nav { gap: 14px; }
+  .header .button { padding: 14px; gap: 10px; }
+  .brand > span { font-size: 1.3125rem; }
+  .brand small { font-size: .625rem; }
+  .butcher { gap: 5%; }
+  .map-heading > div:last-child { padding-top: 0; }
+}
+@media (min-width: 1001px) {
+  .craft-heading { padding-top: 48px; padding-bottom: 28px; }
+  .cut-photo { height: clamp(220px, 30vh, 400px); }
+  .counter-footer { padding-top: 22px; padding-bottom: 22px; }
+}
+@media (max-width: 1000px) {
+  .header nav > a { font-size: 1rem; padding-block: 14px; }
+  .header nav { gap: 0; }
+  .header .button { font-size: .8125rem; }
+  .intro { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .intro-bottom p { max-width: 50ch; }
+  .butcher { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .butcher-portrait { width: min(75%, 500px); margin-inline: auto; }
+  .butcher-story { max-width: 680px; }
+  .butcher-story > p { max-width: 60ch; }
+  .craft-heading, .gallery-heading, .map-heading { flex-wrap: wrap; }
+  .map-heading > div:last-child { max-width: 48ch; }
+  .counter-hint { font-size: 0; }
+  .counter-hint::after { font-size: .6875rem; }
+  .newsletter { align-items: flex-start; flex-direction: column; }
+  .viewer-copy > p { max-width: 26ch; }
+  .cutting-copy { width: 38%; max-width: 300px; top: 110px; }
+  .cutting-copy h2 { font-size: clamp(2.25rem, 4.5vw, 3rem); }
+  .cutting-description { display: none; }
+}
+@media (max-width: 650px) {
+  :root { --page-gutter: clamp(20px, 6vw, 39px); --type-section: clamp(2.25rem, 8.5vw, 3.25rem); }
+  .topbar { font-size: .625rem; letter-spacing: .04em; }
+  .header { padding-inline: var(--page-gutter); }
+  .header nav.is-open { max-height: calc(100dvh - 78px); }
+  .brand > span { font-size: 1.25rem; }
+  .brand small { font-size: .625rem; }
+  .hero-journey .intro { padding-block: var(--section-space); }
+  .intro-bottom { display: flex; gap: 16px; margin-top: 24px; }
+  .intro-bottom .text-link { margin-top: 0; }
+  .craft-heading p { margin-top: 20px; }
+  .cut-card { width: 84vw; }
+  .cut-photo { height: clamp(260px, 85vw, 380px); }
+  .counter-footer { font-size: .6875rem; gap: 24px; }
+  .counter-hint { font-size: 0; text-align: right; }
+  .butcher-portrait { width: 100%; }
+  .butcher-portrait > img:first-child { height: clamp(360px, 112vw, 540px); }
+  .portrait-caption { flex-wrap: wrap; gap: 4px 12px; }
+  .sandwich-content h2 { font-size: clamp(2.75rem, 10vw, 4rem); }
+  .sandwich-content .button { font-size: .8125rem; }
+  .sandwich-content { padding-bottom: 90px; }
+  .sandwiches { padding: var(--section-space) var(--page-gutter); min-height: 0; }
+  .sandwich-seal { bottom: 26px; right: var(--page-gutter); }
+  .gallery-heading > div:last-child { margin-top: 24px; }
+  .gallery-actions .button { font-size: .75rem; }
+  .shop-map { padding: var(--section-space) var(--page-gutter); }
+  .map-heading > div:last-child { padding-top: 24px; }
+  .map-heading p { font-size: 1rem; }
+  .map-guide { padding: 22px; }
+  .map-top-label { font-size: .6875rem; }
+  .scene-controls { flex-wrap: wrap; }
+  .scene-controls > span { max-width: none; }
+  .visit { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .visit-heading h2 { font-size: clamp(4rem, 18vw, 6rem); max-width: none; }
+  .visit-star { right: 0; font-size: .8em; }
+  .visit-heading .button { font-size: .8125rem; }
+  .hours-grid { grid-template-columns: 1fr; }
+  .hours-grid h3 { font-size: .8125rem; }
+  .newsletter > .button { width: 100%; max-width: none; margin-top: 0; font-size: .75rem; }
+  .newsletter { display: flex; gap: 28px; }
+  .footer-bottom { font-size: .6875rem; }
+  .menu-content { padding: 34px 20px 20px; overflow-y: auto; }
+  .menu-content-heading { padding-right: 24px; }
+  .menu-content-heading > a { font-size: .75rem; }
+  .menu-dialog-shell { min-width: 0; }
+  .menu-results { flex: 1 0 150px; }
+  .menu-tabs { gap: 6px; padding-block: 12px; }
+  .menu-tabs button { font-size: .8125rem; padding: 10px; }
+  .menu-bottom > p, .menu-source-link, .menu-results-meta { font-size: .75rem; }
+  .menu-bottom .button { font-size: .8125rem; }
+  .cutting-copy { top: 100px; left: 6%; width: 88%; max-width: 330px; }
+  .cutting-copy h2 { font-size: clamp(2rem, 8.8vw, 3rem); margin-block: 14px; }
+  .cutting-topline { align-items: flex-start; gap: 12px; }
+  .cutting-topline > span { font-size: .6875rem; max-width: 45%; gap: 8px; }
+  .cutting-topline > a { font-size: .6875rem; max-width: 45%; text-align: right; }
+  .cutting-topline b { display: none; }
+  .cutting-chapters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cutting-chapters button { font-size: .75rem; padding: 8px 3px; min-height: 48px; }
+  .cutting-track > label { font-size: .6875rem; }
+  .cutting-footnote { gap: 16px; }
+  .cutting-footnote > a { max-width: 65%; }
+  .cutting-motion-cue { bottom: 225px; max-width: 55%; }
+  .cutting-motion-cue > span:last-child { font-size: .6875rem; }
+  .cutting-count { bottom: 225px; }
+  .cutting-count > span { font-size: .625rem; }
+  .cutting-page-header { height: auto; min-height: 78px; gap: 12px; padding-block: 12px; }
+  .cutting-page-header > a:last-child { max-width: 100px; text-align: right; }
+  .expanded-header { height: auto; min-height: 78px; padding-block: 12px; }
+  .viewer-back { max-width: 105px; }
+  .viewer-cuts button, .viewer-views button { font-size: .75rem; }
+  .viewer-copy .eyebrow { font-size: .6875rem; }
+  .viewer-copy h1 { font-size: clamp(2.5rem, 10vw, 3.25rem); margin-block: 14px; }
+  .viewer-views { top: 260px; }
+  .viewer-topline { font-size: .6875rem; }
+  .viewer-bottomline, .viewer-bottomline > a { font-size: .6875rem; }
+  .viewer-bottomline { align-items: flex-end; }
+  .viewer-bottomline > span:first-child { max-width: 55%; }
+}
+@media (max-height: 700px) and (min-width: 651px) {
+  .cutting-copy { top: 85px; max-width: 280px; }
+  .cutting-copy h2 { font-size: 2.5rem; margin-block: 12px; }
+  .cutting-description, .cutting-detail { display: none; }
+  .viewer-copy ul { display: none; }
+}
+@media (max-height: 620px) {
+  .cutting-topline { top: 12px; }
+  .cutting-copy { top: 64px; width: 44%; }
+  .cutting-copy h2 { font-size: 1.75rem; }
+  .cutting-step-label { font-size: .6875rem; }
+  .cutting-chapters button { min-height: 36px; font-size: .6875rem; }
+  .cutting-footnote { margin-top: 0; }
+  .cutting-footnote button { min-height: 36px; }
+  .cutting-track { padding-top: 8px; }
+}
+@media (max-height: 620px) and (max-width: 650px) {
+  .cutting-copy { width: 88%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter-hint { font-size: 0; }
+  .counter-hint::after { font-size: .6875rem; }
+}

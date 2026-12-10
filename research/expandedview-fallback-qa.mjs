@@ -1,0 +1,11 @@
+import {chromium,expect} from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(/webgl/i.test(type))return null;return original.call(this,type,...args);};});
+await page.goto('http://127.0.0.1:5174/expandedview/?cut=ribeye',{waitUntil:'networkidle'});
+await expect(page.locator('#block-canvas')).toHaveAttribute('data-scene-state','unavailable');
+await expect(page.locator('[data-camera="top"]')).toBeDisabled();
+await page.locator('[data-cut="sausage"]').click();await expect(page.locator('#block-title')).toHaveText('LINKED BY CRAFT.');
+await expect(page.locator('[data-block-back]')).toHaveAttribute('href','/?cut=sausage#the-block');
+console.log('Production WebGL fallback: cut selection, text, disabled 3D controls, and return navigation passed.');
+await browser.close();

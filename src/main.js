@@ -1,8 +1,8 @@
-import './style.css';
-import './responsive.css';
-import './typography.css';
+import './styles.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initExperiences } from './experiences.js';
+import { initHeroExperience } from './hero.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,10 +21,9 @@ const selection = {
   lamb: findPhoto(/LambChops|Lamb Rack/i),
   shop: findPhoto(/Come a knock|cases are loaded/i),
 };
-// Every photograph is a local copy of the shop's original image, never a stock substitute.
+// Gallery photography comes from the shop; the hero uses the supplied ribeye image.
 $$('[data-photo]').forEach(img => { img.src = selection[img.dataset.photo].local; });
-const heroAsset = findPhoto(/^Ribeye_Roast/i);
-$('#hero-image').src = heroAsset.local;
+initHeroExperience({reducedMotion});
 
 const nav = $('#navigation');
 const menuButton = $('.menu-toggle');
@@ -35,20 +34,12 @@ menuButton.addEventListener('click', () => {
   menuButton.setAttribute('aria-label',open?'Close menu':'Open menu');
   nav.classList.toggle('is-open',open);
 });
-nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+nav.addEventListener('click',e=>{if(e.target.closest('a, [data-open-menu]'))closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 document.addEventListener('click',e=>{if(!e.target.closest('.header'))closeMenu();});
 window.matchMedia('(min-width: 1001px)').addEventListener('change',closeMenu);
 
-function bindDialog(dialog, trigger) {
-  const show = () => { dialog.showModal(); document.body.classList.add('modal-open'); };
-  trigger.addEventListener('click',show);
-  dialog.addEventListener('close',()=>document.body.classList.remove('modal-open'));
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  return show;
-}
-bindDialog($('#order-dialog'),$('#ordering-info'));
-$('.dialog-close').addEventListener('click',()=>$('#order-dialog').close());
+initExperiences({reducedMotion});
 const lightbox = $('#lightbox');
 let activePhoto = 0;
 let lastGalleryButton;
@@ -86,13 +77,6 @@ $('#all-gallery').addEventListener('click',()=>{
 });
 
 if (!reducedMotion) {
-  const intro=gsap.timeline({defaults:{ease:'power3.out'}});
-  intro.from('.hero h1>span',{yPercent:110,opacity:0,duration:1.2,stagger:.14})
-    .from('.hero-description',{y:25,opacity:0,duration:.8},'-=.65')
-    .from('.hero-top,.hero-bottom,.hero-stamp',{opacity:0,duration:.8},'-=.65');
-  gsap.to('.hero h1',{yPercent:20,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
-  gsap.to('.hero-stamp',{rotation:65,y:60,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
-  gsap.to('.hero-progress',{scaleX:1,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
   const ticker=gsap.to('.ticker-track',{xPercent:-50,ease:'none',duration:38,repeat:-1});
   ScrollTrigger.create({trigger:'.ticker',start:'top bottom',end:'bottom top',onToggle:self=>self.isActive?ticker.play():ticker.pause()});
   $$('.reveal').forEach(el=>gsap.from(el,{y:45,opacity:.15,duration:1,scrollTrigger:{trigger:el,start:'top 90%',end:'top 55%',scrub:1}}));
@@ -101,16 +85,15 @@ if (!reducedMotion) {
   gsap.fromTo('.sandwich-bg img',{scale:1.15,yPercent:-5},{scale:1,yPercent:5,ease:'none',scrollTrigger:{trigger:'.sandwiches',start:'top bottom',end:'bottom top',scrub:1}});
   gsap.from('.gallery-preview .gallery-item',{y:55,stagger:.1,duration:.8,ease:'power2.out',scrollTrigger:{trigger:'.gallery-preview',start:'top 90%'}});
   const media=gsap.matchMedia();
-  media.add('(min-width: 1001px)',()=>{
+  document.fonts.ready.then(()=>media.add('(min-width: 1001px) and (min-height: 850px)',()=>{
+    const craft = $('.craft');
+    if (craft.offsetHeight > window.innerHeight - $('.header').offsetHeight) return;
+    craft.classList.add('is-pinned');
     const distance=()=>$('.counter-track').scrollWidth-$('.counter-window').clientWidth+window.innerWidth*.052;
     const timeline=gsap.timeline({scrollTrigger:{trigger:'.craft',start:'top 103px',end:()=>'+='+distance(),pin:true,scrub:1,invalidateOnRefresh:true,anticipatePin:1}});
     timeline.to('.counter-track',{x:()=>-distance(),ease:'none'},0).to('.counter-meter span',{xPercent:300,ease:'none'},0);
-  });
-  const startThree = async () => {
-    const { initHeroScene }=await import('./scene.js');
-    await initHeroScene($('.hero-photo'),heroAsset.local);
-  };
-  startThree().catch(()=>{/* The original photograph remains visible if WebGL is unavailable. */});
+    return () => craft.classList.remove('is-pinned');
+  }));
 }
 document.fonts.ready.then(()=>ScrollTrigger.refresh());
 window.addEventListener('load',()=>ScrollTrigger.refresh());

@@ -1,0 +1,34 @@
+import { cuttingSteps } from './cutting-content.js';
+
+export function mountCuttingExperience(mount,{expanded=false,reducedMotion=false}={}){
+  mount.innerHTML=`<section class="cutting-story${expanded?' is-expanded':''}${reducedMotion?' is-reduced-motion':''}" id="cutting-room" aria-labelledby="cutting-title">
+    <div class="cutting-pin">
+      <div class="cutting-scene" data-cutting-canvas data-scene-state="idle" role="img" aria-label="Three-dimensional boneless beef loin on a wooden board. As the sequence progresses, a broad steel butcher cleaver with a black handle makes three cuts and the individual portions separate."><span class="cutting-loading" role="status">Preparing the butcher’s block…</span></div>
+      <div class="cutting-vignette"></div>
+      <div class="cutting-topline"><span>THE CRAFT, IN MOTION <b aria-hidden="true">✳</b></span><a href="${expanded?'/#the-block':'/expandedview/'}">${expanded?'BACK TO THE SHOP':'EXPAND THE EXPERIENCE'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg></a></div>
+      <div class="cutting-copy"><span class="cutting-step-label">THE WHOLE CUT</span><h2 id="cutting-title">IT STARTS<br>WITH THE CUT.</h2><p class="cutting-description">A whole boneless cut. Natural marbling. The beginning of something worth taking your time over.</p><span class="cutting-detail">Scroll slowly. You set the pace.</span></div>
+      <div class="cutting-count"><span>FROM ONE WHOLE CUT</span><strong><span data-cut-count>0</span><i>/</i>3</strong><span>PORTIONS RELEASED</span></div>
+      <div class="cutting-motion-cue"><span class="cutting-scroll-line"></span><span>${reducedMotion?'USE THE CONTROLS TO MAKE EACH CUT':'SCROLL SLOWLY TO MAKE THE CUT'}</span></div>
+      <div class="cutting-bottom"><div class="cutting-chapters" role="group" aria-label="Cutting sequence stages">${['The whole cut','First cut','Second cut','Third cut','The finish'].map((label,index)=>`<button type="button" data-cut-chapter="${[0,.35,.59,.83,1][index]}" aria-pressed="${index===0}">${label}</button>`).join('')}</div><div class="cutting-track"><label for="cutting-progress">${reducedMotion?'EXPLORE THE CUTTING SEQUENCE':'YOUR SCROLL. THE BUTCHER’S PACE.'}</label><input type="range" min="0" max="1000" value="0" step="1" id="cutting-progress" aria-label="Cutting sequence progress" /><output for="cutting-progress" data-cut-percent>0%</output></div><div class="cutting-footnote"><a href="/expandedview/?mode=inspect&cut=ribeye">EXPLORE THE BLOCK IN 3D</a><span>WHOLE CUT. THREE PORTIONS. ALL CRAFT.</span><button type="button" data-cut-replay>START AGAIN</button></div></div>
+    </div>
+  </section>`;
+  const root=mount.querySelector('.cutting-story'),canvas=root.querySelector('[data-cutting-canvas]');
+  const title=root.querySelector('#cutting-title'),description=root.querySelector('.cutting-description'),label=root.querySelector('.cutting-step-label'),detail=root.querySelector('.cutting-detail');
+  const range=root.querySelector('#cutting-progress');let controller;let activePhase=-1;let requestedProgress=0;
+  const updateUI=(p,phase,completed)=>{
+    range.value=String(Math.round(p*1000));root.querySelector('[data-cut-percent]').textContent=`${Math.round(p*100)}%`;root.querySelector('[data-cut-count]').textContent=String(completed);
+    if(phase!==activePhase){activePhase=phase;const step=cuttingSteps[phase];title.replaceChildren(...step.title.split('\n').flatMap((line,index)=>index?[document.createElement('br'),document.createTextNode(line)]:[document.createTextNode(line)]));description.textContent=step.description;label.textContent=step.label;detail.textContent=step.detail;root.querySelectorAll('[data-cut-chapter]').forEach((button,index)=>button.setAttribute('aria-pressed',String(index===phase)));root.dataset.phase=String(phase);}
+  };
+  const fallbackSeek=(p)=>{const phase=p<.12?0:p<.36?1:p<.60?2:p<.84?3:4;updateUI(p,phase,[.2976,.5376,.7776].filter(end=>p>=end).length);};
+  const seek=(p)=>{requestedProgress=p;if(controller)controller.seek(p);else fallbackSeek(p);};
+  range.addEventListener('input',()=>seek(Number(range.value)/1000));
+  root.querySelectorAll('[data-cut-chapter]').forEach(button=>button.addEventListener('click',()=>seek(Number(button.dataset.cutChapter))));
+  root.querySelector('[data-cut-replay]').addEventListener('click',()=>seek(0));
+  const load=async()=>{
+    canvas.dataset.sceneState='loading';
+    try{const {initCuttingScene}=await import('./cutting-scene.js');controller=await initCuttingScene(canvas,{reducedMotion,onProgress:updateUI});if(requestedProgress)controller.seek(requestedProgress);}
+    catch(error){canvas.dataset.sceneState='unavailable';root.classList.add('is-unavailable');canvas.querySelector('.cutting-loading').textContent='The 3D scene is unavailable on this device. Explore the sequence using the controls below.';if(import.meta.env.DEV)console.warn('Cutting scene unavailable:',error);}
+  };
+  if(expanded)load();else{const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load();}},{rootMargin:'1000px'});observer.observe(canvas);}
+  return {root,seek};
+}

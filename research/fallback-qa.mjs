@@ -1,0 +1,13 @@
+import { chromium,expect } from '@playwright/test';
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(/webgl/i.test(type))return null;return original.call(this,type,...args);};});
+await page.goto('http://127.0.0.1:5173',{waitUntil:'networkidle'});
+await expect(page.locator('.menu-tabs button')).toHaveCount(4);
+await page.evaluate(()=>document.querySelector('#shop-canvas').scrollIntoView({behavior:'instant',block:'center'}));
+await expect(page.locator('#shop-canvas')).toHaveAttribute('data-scene-state','unavailable',{timeout:20000});
+await page.locator('[data-map-stop="parking"]').click();await expect(page.locator('#map-stop-description')).toContainText('Chelsea Ave');
+await page.locator('[data-map-stop="sandwiches"]').click();await page.locator('#map-stop-action').click();await expect(page.locator('#order-dialog')).toBeVisible();
+await page.locator('#menu-search').fill('Pastrami');await expect(page.locator('.menu-group li')).toHaveCount(1);
+await page.keyboard.press('Escape');
+console.log('WebGL-disabled shop guide, menu, and search passed.');await browser.close();

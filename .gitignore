@@ -5,5 +5,8 @@ research/*.html
 research/*.png
 test-results/
 playwright-report/
+research/*-qa-result.json
+research/menu-current.json
+research/embedded-menu.json
 *.tar.gz
 *.tar

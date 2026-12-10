@@ -35,7 +35,7 @@ await page.locator('#navigation a[href="#visit"]').click();await page.waitForTim
 if(await page.locator('#navigation').isVisible())throw Error('Mobile menu did not close');
 data.mobile=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth}));
 await page.emulateMedia({reducedMotion:'reduce'});await page.reload({waitUntil:'networkidle'});
-data.reducedMotionCanvas=await page.locator('canvas').count();
+data.reducedMotionCanvas=await page.locator('.hero canvas').count();
 await browser.close();
 console.log(JSON.stringify({data,errors},null,2));
 await fs.writeFile('research/qa-result.json',JSON.stringify({data,errors},null,2));
