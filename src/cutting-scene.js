@@ -1,37 +1,36 @@
 ﻿import * as T from 'three';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createStage } from './stage.js';
+import { disposeScene } from './models.js';
 import { createWorkingBoard,createLoin } from './cutting-models.js';
 import { createButcherCleaver } from './cleaver-model.js';
 
-gsap.registerPlugin(ScrollTrigger);
 const clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp;
 const smooth=(a,b,value)=>{const t=clamp((value-a)/(b-a),0,1);return t*t*(3-2*t);};
 const boardY=.18,restY=.82;
 const cleaverRest={x:-3.4,y:.294,z:.50,pitch:-.032};
 
-export async function initCuttingScene(container,{reducedMotion=false,onProgress=()=>{}}={}){
-  const root=container.closest('.cutting-story');
+export async function initCuttingScene(container){
   const stage=createStage(container,{background:0x131711,position:[7.4,5.8,10],target:[0,.45,0],size:7.7,minWidth:10.8,offsetX:.10,environment:true,exposure:.82,ambientIntensity:.8,keyIntensity:3.5,fillIntensity:.6,environmentIntensity:.65});
+  try {
   const {scene,camera,controls,renderer}=stage;controls.enabled=false;
   container.dataset.sceneState='loading';
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   const key=scene.children.find(light=>light.isDirectionalLight&&light.castShadow);
-  key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.015;key.shadow.radius=3;
+  const shadowSize=container.clientWidth<700?1024:2048;key.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.015;key.shadow.radius=3;
   const display=new T.Group();display.rotation.y=-.1;scene.add(display);display.add(createWorkingBoard());
   const floor=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshStandardMaterial({color:0x131711,roughness:.98}));floor.rotation.x=-Math.PI/2;floor.position.y=-.185;floor.receiveShadow=true;scene.add(floor);
   const knife=createButcherCleaver({renderer});display.add(knife);
   container.dataset.tool=knife.userData.tool;
-  window.addEventListener('pagehide',()=>knife.userData.dispose(),{once:true});
-  const loin=await createLoin();display.add(loin.group);
+  stage.onDispose.add(()=>knife.userData.dispose());stage.onRestore.add(()=>knife.userData.restore());
+  const loin=await createLoin({compact:container.clientWidth<700});display.add(loin.group);
+  if(stage.disposed){disposeScene(loin.group);return {...stage,seek:()=>{}};}
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;
   const ctx=shadowCanvas.getContext('2d'),gradient=ctx.createRadialGradient(32,32,5,32,32,32);gradient.addColorStop(0,'rgba(8,3,1,.48)');gradient.addColorStop(.55,'rgba(8,3,1,.22)');gradient.addColorStop(1,'rgba(8,3,1,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
   const contactMap=new T.CanvasTexture(shadowCanvas);
   const contacts=[loin.remaining,...loin.slices].map(portion=>{const mat=new T.MeshBasicMaterial({map:contactMap,transparent:true,depthWrite:false,opacity:.6});const shadow=new T.Mesh(new T.PlaneGeometry(1,1),mat);shadow.rotation.x=-Math.PI/2;shadow.position.y=boardY+.002;display.add(shadow);return {shadow,portion};});
-  const state={progress:0};
+  let pendingProgress=0,renderedProgress=-1;
   const renderProgress=(progress)=>{
-    const p=clamp(progress,0,1);state.progress=p;
+    const p=clamp(progress,0,1);
     const phase=p<.12?0:p<.36?1:p<.60?2:p<.84?3:4;
     let completed=0;
     for(let i=0;i<3;i++){
@@ -81,20 +80,12 @@ export async function initCuttingScene(container,{reducedMotion=false,onProgress
     display.rotation.y=mix(-.1,.035,p);
     container.dataset.cuttingProgress=p.toFixed(3);container.dataset.completedCuts=String(completed);container.dataset.knifeHeight=knife.position.y.toFixed(3);container.dataset.cutDepth=cutDepth.toFixed(3);container.dataset.phase=String(phase);
     container.dataset.sliceSeparation=loin.slices.map(s=>(s.root.position.x-s.center).toFixed(3)).join(',');
-    stage.invalidate();onProgress(p,phase,completed);
+
   };
-  let tween;
-  if(!reducedMotion){
-    const top=()=>root.closest('.cutting-page')?0:(document.querySelector('.header')?.getBoundingClientRect().height||0);
-    tween=gsap.to(state,{progress:1,ease:'none',onUpdate:()=>renderProgress(state.progress),scrollTrigger:{trigger:root,start:()=>`top ${top()}`,end:'bottom bottom',scrub:.55,invalidateOnRefresh:true,onRefresh:self=>{root.dataset.scrollStart=self.start.toFixed(1);root.dataset.scrollEnd=self.end.toFixed(1);}}});
-    ScrollTrigger.refresh();
-  }
-  const seek=(p)=>{
-    const value=clamp(p,0,1);renderProgress(value);
-    if(tween?.scrollTrigger){const trigger=tween.scrollTrigger;window.scrollTo({top:mix(trigger.start,trigger.end,value),behavior:'instant'});tween.progress(value);}
-  };
-  renderProgress(tween?.scrollTrigger?.progress||0);
-  root.dataset.cuttingReady='true';container.dataset.sceneState='ready';
-  window.addEventListener('pagehide',()=>tween?.scrollTrigger?.kill(),{once:true});
+  const seek=p=>{pendingProgress=clamp(p,0,1);stage.invalidate();};
+  stage.callbacks.add(()=>{if(pendingProgress!==renderedProgress){renderProgress(pendingProgress);renderedProgress=pendingProgress;}});
+  renderProgress(0);renderedProgress=0;
+  container.closest('.cutting-story').dataset.cuttingReady='true';stage.ready();
   return {...stage,seek};
+  } catch(error){stage.dispose();throw error;}
 }

@@ -133,7 +133,17 @@ export function initBlockScene(container, { reducedMotion = false, expanded = fa
     const actions = { ArrowLeft: () => rotate(-.2), ArrowRight: () => rotate(.2), ArrowUp: () => rotate(0, -.12), ArrowDown: () => rotate(0, .12), '+': () => zoom(.1), '=': () => zoom(.1), '-': () => zoom(-.1), Home: () => setView('iso') };
     if (actions[event.key]) { event.preventDefault(); actions[event.key](); }
   });
-  if (!reducedMotion && !expanded) gsap.fromTo(display.rotation, { y: -.35 }, { y: .05, ease: 'none', onUpdate: stage.invalidate, scrollTrigger: { trigger: '#the-block', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+  const media=gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)',()=>{if(!expanded) gsap.fromTo(display.rotation, { y: -.35 }, { y: .05, ease: 'none', onUpdate: stage.invalidate, scrollTrigger: { trigger: '#the-block', start: 'top bottom', end: 'bottom top', scrub: 1 } });
+  });
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const motionChanged=()=>{
+    reducedMotion=motion.matches;
+    if(reducedMotion){cameraTween?.progress(1);setRotate(false);}
+    root.querySelectorAll('[data-auto-rotate]').forEach(button=>{button.disabled=reducedMotion;button.title=reducedMotion?'Automatic motion is off because reduced motion is enabled':'';});
+  };
+  motionChanged();motion.addEventListener('change',motionChanged);
+  stage.onDispose.add(()=>{cameraTween?.kill();media.revert();motion.removeEventListener('change',motionChanged);});
   controls.saveState(); container.dataset.cameraView = 'iso';
   return { ...stage, select, setView, rotate, zoom };
 }

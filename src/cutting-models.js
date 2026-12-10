@@ -26,7 +26,7 @@ export function createWorkingBoard(){
   for(const z of [-1.97,1.97]){const line=mesh(new RoundedBoxGeometry(7.1,.008,.018,2,.006),inset);line.position.set(0,.18,z);group.add(line);}
   // Small countertop details give the scene a physical sense of scale.
   const pepper=new T.MeshStandardMaterial({color:0x29201a,roughness:.88});
-  const salt=physical(0xe8e3d5,{roughness:.6,transmission:.12,thickness:.03});
+  const salt=physical(0xe8e3d5,{roughness:.6,clearcoat:.12});
   for(let i=0;i<35;i++){
     const isSalt=i%3!==0,r=isSalt?.014+hash(i,7)*.018:.025+hash(i,8)*.013;
     const grain=mesh(isSalt?new T.BoxGeometry(r,r*.6,r*.8):new T.IcosahedronGeometry(r,1),isSalt?salt:pepper);
@@ -98,9 +98,14 @@ function rimGeometry(points,globalX,depth){
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));return geo;
 }
 
-export async function createLoin(){
+export async function createLoin({compact=false}={}){
   const loader=new T.TextureLoader();
-  const [faceMap,exteriorMap]=await Promise.all([loader.loadAsync('/assets/gallery-13.jpg'),loader.loadAsync('/assets/rustic-aged-ribeye-rosemary.png')]);
+  const results=await Promise.allSettled([loader.loadAsync('/assets/cut-face.webp'),loader.loadAsync('/assets/hero-ribeye-960.webp')]);
+  if(results.some(result=>result.status==='rejected')){
+    results.forEach(result=>{if(result.status==='fulfilled')result.value.dispose();});
+    throw new Error('Unable to load the cutting textures');
+  }
+  const [faceMap,exteriorMap]=results.map(result=>result.value);
   for(const texture of [faceMap,exteriorMap]){texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8;}
   const micro=canvasTexture((c,n)=>{const img=c.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=125+Math.sin(x*1.9+Math.sin(y*.06)*3)*3+hash(x,y)*24,i=(y*n+x)*4;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}c.putImageData(img,0,0);});
   micro.colorSpace=T.NoColorSpace;micro.wrapS=micro.wrapT=T.RepeatWrapping;micro.repeat.set(3,2);
@@ -108,14 +113,14 @@ export async function createLoin(){
   const side=loinSurface(micro,exteriorMap);
   const fat=physical(0xe0c6aa,{bumpMap:micro,bumpScale:.012,roughness:.48,clearcoat:.12,side:T.DoubleSide});
   const group=new T.Group();group.name='Sculpted ribeye with continuous fat cap and fresh cut faces';
-  const segments=[],spans=[[-1.7,.26],[.26,.74],[.74,1.22],[1.22,1.7]],shape=profile(),points=shape.getSpacedPoints(160);
+  const segments=[],spans=[[-1.7,.26],[.26,.74],[.74,1.22],[1.22,1.7]],shape=profile(),points=shape.getSpacedPoints(compact?80:120);
   for(let index=0;index<spans.length;index++){
     const [start,end]=spans[index],length=end-start;
     const uv={
       generateTopUV(g,vertices,a,b,c){return[a,b,c].map(i=>new T.Vector2(.38+(vertices[i*3]+1)/2*.4,.3+(vertices[i*3+1]+.65)/1.42*.45));},
       generateSideWallUV(g,vertices,a,b,c,d){return[a,b,c,d].map(i=>new T.Vector2((vertices[i*3+2]+start+1.7)/3.4,(vertices[i*3+1]+.65)/1.42));},
     };
-    const geometry=new T.ExtrudeGeometry(shape,{depth:length,bevelEnabled:false,steps:Math.ceil(length*24),curveSegments:64,UVGenerator:uv});geometry.translate(0,0,-length/2);
+    const geometry=new T.ExtrudeGeometry(shape,{depth:length,bevelEnabled:false,steps:Math.ceil(length*(compact?12:18)),curveSegments:compact?32:48,UVGenerator:uv});geometry.translate(0,0,-length/2);
     const sculpt=geometry.attributes.position;
     for(let v=0;v<sculpt.count;v++){const globalX=sculpt.getZ(v)+(start+end)/2;const [x,y]=contour(sculpt.getX(v),sculpt.getY(v),globalX);sculpt.setX(v,x);sculpt.setY(v,y);}
     geometry.computeVertexNormals();
@@ -124,7 +129,9 @@ export async function createLoin(){
     const rims=[];
     for(const [globalX,depth]of [[start,-length/2-.0006],[end,length/2+.0006]]){const rim=mesh(rimGeometry(points,globalX,depth),fat);rim.rotation.y=Math.PI/2;rim.visible=globalX===-1.7||globalX===1.7;portion.add(rim);rims.push({mesh:rim,cut:globalX});}
     portion.position.set((start+end)/2,.82,0);group.add(portion);
-    segments.push({root:portion,body,rims,start,end,center:(start+end)/2,length,geometry,restPositions:sculpt.array.slice()});
+    const influence=new Float32Array(sculpt.count),compression=new Float32Array(sculpt.count);
+    for(let v=0;v<sculpt.count;v++){influence[v]=Math.exp(-Math.pow((sculpt.getZ(v)+length/2)/.26,2));compression[v]=influence[v]*clamp((sculpt.getY(v)+.62)/1.35,0,1);}
+    segments.push({root:portion,body,rims,start,end,center:(start+end)/2,length,geometry,restPositions:sculpt.array.slice(),influence,compression});
   }
   const deform=(portion,amount,cutHeight=2,kerf=0)=>{
     const key=`${amount.toFixed(4)}:${cutHeight.toFixed(3)}:${kerf.toFixed(4)}`;
@@ -133,8 +140,8 @@ export async function createLoin(){
     const pos=portion.geometry.attributes.position,rest=portion.restPositions;
     // Local compression just under the blade, fading out along the tissue.
     for(let v=0;v<pos.count;v++){
-      const y=rest[v*3+1],z=rest[v*3+2],near=Math.exp(-Math.pow((z+portion.length/2)/.26,2));
-      pos.setY(v,y-amount*near*clamp((y+.62)/1.35,0,1));
+      const y=rest[v*3+1],z=rest[v*3+2],near=portion.influence[v];
+      pos.setY(v,y-amount*portion.compression[v]);
       const opening=T.MathUtils.smoothstep(y,cutHeight,cutHeight+.12)*kerf*near;
       pos.setZ(v,z+opening);
     }

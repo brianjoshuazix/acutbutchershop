@@ -3,12 +3,7 @@ import gsap from 'gsap';
 import { createStage } from './stage.js';
 import { box,place,material,sign,createDisplayCase,createBoard,createCleaver,createSandwich,woodMaterial,palette } from './models.js';
 
-export const shopStops={
-  entrance:{title:'Your neighborhood butcher.',tag:'2453 SANTA MONICA BLVD',description:'Find us on Santa Monica Blvd. Step inside for fresh cuts, a sandwich, and advice from the people behind the counter.',position:[.8,.3,3.5],action:'Get directions',link:'https://maps.google.com/?q=2453+Santa+Monica+Blvd+Santa+Monica+CA+90404'},
-  counter:{title:'The good stuff, on display.',tag:'THE BUTCHER’S COUNTER',description:'Explore the shop’s beef, pork, lamb, poultry, and house-made favorites. Butcher shop hours: Tuesday–Sunday, 10 am–5 pm.',position:[-1.9,1.45,.2],action:'Explore the cuts',link:'#craft'},
-  sandwiches:{title:'Make it a lunch stop.',tag:'SANDWICHES & PICKUP',description:'Sandwiches are served Tuesday–Sunday, 10 am–4 pm. Browse the shop’s menu, then order for pickup through Toast.',position:[2.7,1.2,-1.3],action:'Open the menu',menu:true},
-  parking:{title:'There’s room out back.',tag:'PARKING & ALLEY ACCESS',description:'Tandem parking is behind the shop. Enter the alley from Chelsea Ave. Metered parking is also available in front on Santa Monica Blvd.',position:[2.3,.3,-5.6],action:'Get directions',link:'https://maps.google.com/?q=2453+Santa+Monica+Blvd+Santa+Monica+CA+90404'},
-};
+import { shopStops } from './shop-content.js';
 
 export function initShopScene(container,{reducedMotion=false,openMenu}={}){
   const stage=createStage(container,{background:0xe7e2d7,position:[12,14,17],target:[0,0,-.8],size:16.5,minWidth:17});
@@ -19,7 +14,12 @@ export function initShopScene(container,{reducedMotion=false,openMenu}={}){
   place(world,box(12,.35,16,stone,.15),0,-.5,-.8);
   place(world,box(9,.2,8,cream),0,-.2,-.3);
   const tileDark=material(0xc4beb0),tileLight=material(0xe8e2d6);
-  for(let x=0;x<12;x++)for(let z=0;z<10;z++)place(world,box(.73,.025,.73,(x+z)%2?tileDark:tileLight,0),-4.1+x*.75,-.08,-3.68+z*.75);
+  const tileGeometry=new T.BoxGeometry(.73,.025,.73),matrix=new T.Matrix4();
+  for(const [parity,tileMaterial] of [tileLight,tileDark].entries()){
+    const tiles=new T.InstancedMesh(tileGeometry,tileMaterial,60);let index=0;
+    for(let x=0;x<12;x++)for(let z=0;z<10;z++)if((x+z)%2===parity){matrix.makeTranslation(-4.1+x*.75,-.08,-3.68+z*.75);tiles.setMatrixAt(index++,matrix);}
+    tiles.receiveShadow=true;world.add(tiles);
+  }
   place(world,box(9,3.4,.2,cream),0,1.55,-4.2);
   place(world,box(.2,2.15,8,cream),-4.5,.95,-.3);
   place(world,box(.2,.72,8,cream),4.5,.25,-.3);
@@ -99,12 +99,19 @@ export function initShopScene(container,{reducedMotion=false,openMenu}={}){
   const moveCamera=(position,target)=>{
     cameraTween?.kill();targetTween?.kill();
     if(reducedMotion){camera.position.set(...position);controls.target.set(...target);controls.update();return;}
-    cameraTween=gsap.to(camera.position,{x:position[0],y:position[1],z:position[2],duration:1.1,ease:'power2.inOut'});
-    targetTween=gsap.to(controls.target,{x:target[0],y:target[1],z:target[2],duration:1.1,ease:'power2.inOut'});
+    cameraTween=gsap.to(camera.position,{x:position[0],y:position[1],z:position[2],duration:1.1,ease:'power2.inOut',onUpdate:()=>{controls.update();stage.invalidate();}});
+    targetTween=gsap.to(controls.target,{x:target[0],y:target[1],z:target[2],duration:1.1,ease:'power2.inOut',onUpdate:()=>{controls.update();stage.invalidate();}});
   };
   controls.addEventListener('start',()=>{cameraTween?.kill();targetTween?.kill();});
   document.querySelector('#map-reset').addEventListener('click',()=>moveCamera([12,14,17],[0,0,-.8]));
   document.querySelector('#map-top').addEventListener('click',()=>moveCamera([0,24,.01],[0,0,-.8]));
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const motionChanged=()=>{reducedMotion=motion.matches;if(reducedMotion){cameraTween?.progress(1);targetTween?.progress(1);}stage.invalidate();};
+  motionChanged();motion.addEventListener('change',motionChanged);
+  stage.onDispose.add(()=>{cameraTween?.kill();targetTween?.kill();motion.removeEventListener('change',motionChanged);});
+  // The shop geometry is static; camera moves do not require new shadow maps.
+  stage.callbacks.add(()=>{stage.renderer.shadowMap.autoUpdate=false;});
+  stage.renderer.shadowMap.needsUpdate=true;
   selectStop('entrance');controls.saveState();
   return stage;
 }

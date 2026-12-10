@@ -1,3 +1,4 @@
+import { shopStops } from './shop-content.js';
 import { initMenu } from './menu.js';
 import { mountCuttingExperience } from './cutting-experience.js';
 
@@ -24,7 +25,7 @@ export function initExperiences({reducedMotion=false}={}){
   // The factual guide stays interactive when WebGL is unavailable or still loading.
   document.querySelectorAll('[data-map-stop]').forEach(button=>button.addEventListener('click',async()=>{
     if(document.querySelector('#shop-canvas').dataset.sceneState==='ready')return;
-    const {shopStops}=await import('./shop-scene.js');const stop=shopStops[button.dataset.mapStop];
+    const stop=shopStops[button.dataset.mapStop];
     document.querySelector('#map-stop-title').textContent=stop.title;document.querySelector('#map-stop-tag').textContent=stop.tag;document.querySelector('#map-stop-description').textContent=stop.description;
     document.querySelectorAll('[data-map-stop]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
     const action=document.querySelector('#map-stop-action');action.textContent=stop.action;action.href=stop.link||'#sandwiches';

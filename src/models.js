@@ -109,6 +109,6 @@ export function createDisplayCase(length=5){
 }
 export function disposeScene(scene){
   const geometries=new Set(),materials=new Set(),textures=new Set();
-  scene.traverse(object=>{if(object.geometry)geometries.add(object.geometry);for(const mat of(Array.isArray(object.material)?object.material:object.material?[object.material]:[])){materials.add(mat);for(const value of Object.values(mat))if(value?.isTexture)textures.add(value);}});
+  scene.traverse(object=>{if(object.isLight)object.dispose();if(object.geometry)geometries.add(object.geometry);for(const mat of(Array.isArray(object.material)?object.material:object.material?[object.material]:[])){materials.add(mat);for(const value of Object.values(mat))if(value?.isTexture)textures.add(value);}});
   geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());
 }

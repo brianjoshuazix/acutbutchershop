@@ -1,0 +1,6 @@
+export const shopStops={
+  entrance:{title:'Your neighborhood butcher.',tag:'2453 SANTA MONICA BLVD',description:'Find us on Santa Monica Blvd. Step inside for fresh cuts, a sandwich, and advice from the people behind the counter.',position:[.8,.3,3.5],action:'Get directions',link:'https://maps.google.com/?q=2453+Santa+Monica+Blvd+Santa+Monica+CA+90404'},
+  counter:{title:'The good stuff, on display.',tag:'THE BUTCHER’S COUNTER',description:'Explore the shop’s beef, pork, lamb, poultry, and house-made favorites. Butcher shop hours: Tuesday–Sunday, 10 am–5 pm.',position:[-1.9,1.45,.2],action:'Explore the cuts',link:'#craft'},
+  sandwiches:{title:'Make it a lunch stop.',tag:'SANDWICHES & PICKUP',description:'Sandwiches are served Tuesday–Sunday, 10 am–4 pm. Browse the shop’s menu, then order for pickup through Toast.',position:[2.7,1.2,-1.3],action:'Open the menu',menu:true},
+  parking:{title:'There’s room out back.',tag:'PARKING & ALLEY ACCESS',description:'Tandem parking is behind the shop. Enter the alley from Chelsea Ave. Metered parking is also available in front on Santa Monica Blvd.',position:[2.3,.3,-5.6],action:'Get directions',link:'https://maps.google.com/?q=2453+Santa+Monica+Blvd+Santa+Monica+CA+90404'},
+};

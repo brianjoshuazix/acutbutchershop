@@ -71,7 +71,7 @@ function groundEdge(material){
 
 export function createButcherCleaver({renderer}={}){
   const group=new T.Group();group.name='Full-tang butcher cleaver';
-  const environment=renderer?steelStudio(renderer):null,brush=brushedSteel();
+  let environment=renderer?steelStudio(renderer):null;const brush=brushedSteel();
   const steel=new T.MeshPhysicalMaterial({color:0xdce0df,metalness:1,roughness:.33,roughnessMap:brush,bumpMap:brush,bumpScale:.00045,envMap:environment?.texture??null,envMapIntensity:1.15,clearcoat:.15,clearcoatRoughness:.23});
   const polished=steel.clone();polished.roughness=.13;polished.roughnessMap=null;polished.bumpMap=null;polished.color.setHex(0xf1f3f2);
   const bladeShape=new T.Shape();
@@ -116,5 +116,9 @@ export function createButcherCleaver({renderer}={}){
 
   tool.rotation.y=Math.PI/2;group.add(tool);
   group.userData.dispose=()=>environment?.dispose();
+  group.userData.restore=()=>{
+    environment?.dispose();environment=renderer?steelStudio(renderer):null;
+    group.traverse(object=>{for(const material of(Array.isArray(object.material)?object.material:object.material?[object.material]:[])){if(material.envMap){material.envMap=environment?.texture??null;material.needsUpdate=true;}}});
+  };
   group.userData.tool='butcher-cleaver';return group;
 }
