@@ -54,7 +54,7 @@ export function mountCuttingExperience(mount,{expanded=false,reducedMotion=false
     root.querySelector('.cutting-track>label').textContent=reduce?'EXPLORE THE CUTTING SEQUENCE':'YOUR SCROLL. THE BUTCHER’S PACE.';
     if(!reduce){
       const state={progress:0};
-      tween=gsap.to(state,{progress:1,ease:'none',onUpdate:()=>render(state.progress),scrollTrigger:{id:'cutting-sequence',trigger:root,start:()=>`top ${top()}`,end:'bottom bottom',scrub:.55,invalidateOnRefresh:true,refreshPriority:-1,onRefresh:self=>{root.dataset.scrollStart=self.start.toFixed(1);root.dataset.scrollEnd=self.end.toFixed(1);}}});
+      tween=gsap.fromTo(state,{progress:0},{progress:1,ease:'none',immediateRender:false,onUpdate:()=>render(state.progress),scrollTrigger:{id:'cutting-sequence',trigger:root,start:()=>`top ${top()}`,end:'bottom bottom',scrub:.55,invalidateOnRefresh:true,refreshPriority:-1,onRefresh:self=>{root.dataset.scrollStart=self.start.toFixed(1);root.dataset.scrollEnd=self.end.toFixed(1);render(self.progress);}}});
     }
     return ()=>{tween=null;};
   });

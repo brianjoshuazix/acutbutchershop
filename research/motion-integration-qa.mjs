@@ -43,6 +43,8 @@ try{
   await page.waitForTimeout(900);
   await expect(page.locator('[data-cut-count]')).toHaveText('3');
   await page.screenshot({path:'research/motion-restored-desktop.png'});
+  await expect(page.locator('[data-cut-count]')).toHaveText('3');
+  await expect(page.locator('[data-cutting-canvas]')).toHaveAttribute('data-completed-cuts','3');
   checks.push('WebGL context restores, including metal environment and scene controls');
   await page.evaluate(()=>{dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
   await expect(page.locator('[data-cutting-canvas] canvas')).toHaveCount(1);
