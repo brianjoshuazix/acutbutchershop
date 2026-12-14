@@ -11,6 +11,7 @@ export function initMenu(){
   const render=()=>{
     results.replaceChildren();
     const query=search.value.trim().toLowerCase();
+    results.dataset.search=String(!!query);
     const groups=query?menuCategories:menuCategories.filter(c=>c.id===category);
     let total=0;
     for(const group of groups){
@@ -34,17 +35,17 @@ export function initMenu(){
     tabs.querySelectorAll('button').forEach(button=>{const selected=!query&&button.dataset.category===category;button.setAttribute('aria-pressed',String(selected));});
   };
   menuCategories.forEach(c=>{
-    const button=document.createElement('button');button.type='button';button.dataset.category=c.id;button.textContent=c.label;
-    button.addEventListener('click',()=>{category=c.id;search.value='';render();results.scrollTop=0;});tabs.append(button);
+    const button=document.createElement('button');button.type='button';button.dataset.category=c.id;button.textContent=({sides:'Sides',drinks:'Drinks'})[c.id]||c.label;button.setAttribute('aria-label',c.label);
+    button.addEventListener('click',()=>{category=c.id;search.value='';render();dialog.querySelector('.menu-content').scrollTop=0;});tabs.append(button);
   });
   search.addEventListener('input',render);
   document.querySelectorAll('[data-order-link]').forEach(a=>a.href=ORDER_URL);
-  dialog.querySelector('#menu-source-date').textContent=`Menu snapshot · ${MENU_SOURCE.checked}. Prices and availability may change. Check Toast for current stock and allergen details.`;
+  dialog.querySelector('#menu-source-date').textContent=`Prices checked ${MENU_SOURCE.checked}. For current availability and pickup times, order on Toast.`;
   let opener=null;
   const openMenu=event=>{
     opener=event?.currentTarget||document.activeElement;
     if(dialog.open)return;
-    dialog.showModal();document.body.classList.add('modal-open');
+    dialog.showModal();document.body.classList.add('modal-open');dialog.querySelector('.menu-content').scrollTop=0;dialog.querySelector('.dialog-close').focus({preventScroll:true});
   };
   document.querySelectorAll('[data-open-menu]').forEach(button=>button.addEventListener('click',openMenu));
   dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());

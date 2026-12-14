@@ -9,7 +9,7 @@ export function mountCuttingExperience(mount,{expanded=false,reducedMotion=false
     <div class="cutting-pin">
       <div class="cutting-scene" data-cutting-canvas data-scene-state="idle" role="img" aria-label="Three-dimensional boneless beef loin on a wooden board. As the sequence progresses, a broad steel butcher cleaver with a black handle makes three cuts and the individual portions separate."><span class="cutting-loading" role="status">Preparing the butcher’s block…</span></div>
       <div class="cutting-vignette"></div>
-      <div class="cutting-topline"><span>THE CRAFT, IN MOTION <b aria-hidden="true">✳</b></span><a href="${expanded?'/#the-block':'/expandedview/'}">${expanded?'BACK TO THE SHOP':'EXPAND THE EXPERIENCE'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg></a></div>
+      <div class="cutting-topline"><span>How we cut your meat <b aria-hidden="true">✳</b></span><div class="cutting-links"><a class="cutting-skip" href="${expanded?'#cutting-outro':'#sandwiches'}">Skip animation ↓</a><a href="${expanded?'/#the-block':'/expandedview/'}">${expanded?'Back to the shop':'Full screen ↗'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg></a></div></div>
       <div class="cutting-copy"><span class="cutting-step-label">THE WHOLE CUT</span><h2 id="cutting-title">IT STARTS<br>WITH THE CUT.</h2><p class="cutting-description">A whole boneless cut. Natural marbling. The beginning of something worth taking your time over.</p><span class="cutting-detail">Scroll slowly. You set the pace.</span></div>
       <div class="cutting-count"><span>FROM ONE WHOLE CUT</span><strong><span data-cut-count>0</span><i>/</i>3</strong><span>PORTIONS RELEASED</span></div>
       <div class="cutting-motion-cue"><span class="cutting-scroll-line"></span><span>${reducedMotion?'USE THE CONTROLS TO MAKE EACH CUT':'SCROLL SLOWLY TO MAKE THE CUT'}</span></div>
@@ -18,6 +18,10 @@ export function mountCuttingExperience(mount,{expanded=false,reducedMotion=false
   </section>`;
   const root=mount.querySelector('.cutting-story'),canvas=root.querySelector('[data-cutting-canvas]');
   const title=root.querySelector('#cutting-title'),description=root.querySelector('.cutting-description'),label=root.querySelector('.cutting-step-label'),detail=root.querySelector('.cutting-detail');
+  root.querySelector('.cutting-skip').addEventListener('click',event=>{
+    const target=document.querySelector(event.currentTarget.getAttribute('href'));
+    if(!target)return;event.preventDefault();target.setAttribute('tabindex','-1');target.scrollIntoView({behavior:'instant',block:'start'});target.focus({preventScroll:true});
+  });
   const range=root.querySelector('#cutting-progress');let controller;let activePhase=-1;let requestedProgress=0;
   const percent=root.querySelector('[data-cut-percent]'),count=root.querySelector('[data-cut-count]');
   let lastPercent=-1,lastCount=-1;
@@ -54,7 +58,7 @@ export function mountCuttingExperience(mount,{expanded=false,reducedMotion=false
     root.querySelector('.cutting-track>label').textContent=reduce?'EXPLORE THE CUTTING SEQUENCE':'YOUR SCROLL. THE BUTCHER’S PACE.';
     if(!reduce){
       const state={progress:0};
-      tween=gsap.fromTo(state,{progress:0},{progress:1,ease:'none',immediateRender:false,onUpdate:()=>render(state.progress),scrollTrigger:{id:'cutting-sequence',trigger:root,start:()=>`top ${top()}`,end:'bottom bottom',scrub:.55,invalidateOnRefresh:true,refreshPriority:-1,onRefresh:self=>{root.dataset.scrollStart=self.start.toFixed(1);root.dataset.scrollEnd=self.end.toFixed(1);render(self.progress);}}});
+      tween=gsap.fromTo(state,{progress:0},{progress:1,ease:'none',immediateRender:false,onUpdate:()=>render(state.progress),scrollTrigger:{id:'cutting-sequence',trigger:root,start:()=>`top ${top()}`,end:()=>`+=${Math.max(1,root.offsetHeight-root.querySelector('.cutting-pin').offsetHeight)}`,scrub:.55,invalidateOnRefresh:true,refreshPriority:-1,onRefresh:self=>{root.dataset.scrollStart=self.start.toFixed(1);root.dataset.scrollEnd=self.end.toFixed(1);render(self.progress);}}});
     }
     return ()=>{tween=null;};
   });

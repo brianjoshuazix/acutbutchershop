@@ -9,8 +9,8 @@ await page.addInitScript(()=>{
   window.requestAnimationFrame=callback=>raf(time=>{if(callback.name==='draw')window.stageFrames++;callback(time);});
 });
 await page.goto(process.env.QA_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
-await page.locator('#shop-canvas').scrollIntoViewIfNeeded();
-await expect(page.locator('#shop-canvas')).toHaveAttribute('data-scene-state','ready',{timeout:60000});
+await page.locator('[data-cutting-canvas]').scrollIntoViewIfNeeded();
+await expect(page.locator('[data-cutting-canvas]')).toHaveAttribute('data-scene-state','ready',{timeout:60000});
 await page.waitForTimeout(2000);
 await page.evaluate(()=>window.stageFrames=0);
 await page.waitForTimeout(1000);

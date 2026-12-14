@@ -2,6 +2,7 @@ import './styles.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initExperiences } from './experiences.js';
 import { initPageMotion } from './motion.js';
+import { initShopInfo } from './shop-info.js';
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
@@ -18,11 +19,12 @@ menuButton.addEventListener('click', () => {
 nav.addEventListener('click',e=>{if(e.target.closest('a, [data-open-menu]'))closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 document.addEventListener('click',e=>{if(!e.target.closest('.header'))closeMenu();});
-window.matchMedia('(min-width: 1001px)').addEventListener('change',closeMenu);
+window.matchMedia('(min-width: 1101px)').addEventListener('change',closeMenu);
 
 
 initExperiences({reducedMotion});
 initPageMotion();
+initShopInfo();
 
 async function initPhotography(){
   const manifest = await fetch('/assets/manifest.json', {signal:AbortSignal.timeout(10000)}).then(r => {
@@ -73,7 +75,7 @@ async function initPhotography(){
     if(open&&!galleryBuilt){photos.forEach(p=>addGalleryImage(p,$('#gallery-full')));galleryBuilt=true;}
     $('#gallery-full').hidden=!open;
     $('#all-gallery').setAttribute('aria-expanded',String(open));
-    $('#all-gallery').innerHTML=(open?'SHOW LESS':'EXPLORE THE FULL GALLERY')+' <span class="mini-cross">'+(open?'−':'+')+'</span>';
+    $('#all-gallery').innerHTML=(open?'Show less':'Explore the full gallery')+' <span class="mini-cross">'+(open?'−':'+')+'</span>';
     ScrollTrigger.refresh();
   });
 

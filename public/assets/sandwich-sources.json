@@ -1,0 +1,21 @@
+{
+  "source": "https://order.toasttab.com/online/a-cut-above-butcher-shop-2453-santa-monica-blvd",
+  "checked": "2026-12-14",
+  "photos": [
+    {
+      "local": "/assets/sandwich-turkey.jpg",
+      "alt": "Turkey Sandwich",
+      "source": "https://d1w7312wesee68.cloudfront.net/TES6MmWgtyR3VZGEzWtTZbf1JsvMh7ebf1efvLNPsEM/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/menu_service/restaurants/5ae8efe9-d8cb-4aaf-adb8-7628fcc2b2b0/MenuItem/39ebdfc7-3e54-47b1-9f68-c2483e3ef930.jpg"
+    },
+    {
+      "local": "/assets/sandwich-cubano.jpg",
+      "alt": "Cubano Sandwich",
+      "source": "https://d1w7312wesee68.cloudfront.net/2846sieVmaeDSmrJ0gZFmLzQWuYSFyexGNTiL1rDBR4/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/menu_service/restaurants/5ae8efe9-d8cb-4aaf-adb8-7628fcc2b2b0/MenuItem/6fd3f97b-0f4e-4cca-aba5-9df20f3768ee.jpg"
+    },
+    {
+      "local": "/assets/sandwich-beef.jpg",
+      "alt": "Roast Beef Sandwich",
+      "source": "https://d1w7312wesee68.cloudfront.net/7aWmpTlpSFjsCT7awDOkHyTxUOeJFK2bPmhOBU2rO6s/resize%3Afit%3A720%3A720/plain/s3%3A/toasttab/menu_service/restaurants/5ae8efe9-d8cb-4aaf-adb8-7628fcc2b2b0/MenuItem/46d8199b-7441-4e7c-854b-13b7d436c424.jpg"
+    }
+  ]
+}

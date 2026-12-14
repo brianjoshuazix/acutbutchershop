@@ -12,7 +12,7 @@ await page.waitForTimeout(2200);await page.screenshot({path:'research/hero-new-d
 await page.evaluate(()=>scrollTo({top:650,behavior:'instant'}));await page.waitForTimeout(800);await expect(page.locator('.hero-journey canvas')).toHaveCount(0);
 await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(800);
 await page.locator('.hero-menu-link').click();await expect(page.locator('#order-dialog')).toBeVisible();await page.keyboard.press('Escape');
-await page.locator('.hero-new-actions a').click();await expect(page.locator('[data-cutting-canvas]')).toHaveAttribute('data-scene-state','ready',{timeout:30000});
+await expect(page.locator('.hero-new-actions a')).toHaveAttribute('href',/order.toasttab.com/);await page.locator('#the-block').scrollIntoViewIfNeeded();await expect(page.locator('[data-cutting-canvas]')).toHaveAttribute('data-scene-state','ready',{timeout:30000});
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(800);await page.screenshot({path:'research/hero-new-mobile.png'});
 const layouts=[];
 for(const width of [320,375,390,650,768,1024,1440,1920]){

@@ -1,7 +1,7 @@
 // Factual menu names and listed prices from the ordering destination linked by
-// acabutchershop.com/menu. Snapshot checked 2026-12-07, Asia/Singapore.
+// acabutchershop.com/menu. Snapshot checked 2026-12-14, Asia/Manila.
 export const ORDER_URL='https://order.toasttab.com/online/a-cut-above-butcher-shop-2453-santa-monica-blvd';
-export const MENU_SOURCE={url:ORDER_URL,checked:'December 7, 2026'};
+export const MENU_SOURCE={url:ORDER_URL,checked:'December 14, 2026'};
 export const menuCategories=[
   {id:'sandwiches',label:'Sandwiches',items:[
     {name:'Turkey Sandwich',price:17,note:'Turkey · bacon · slaw · baguette'},
@@ -49,6 +49,7 @@ export const menuCategories=[
     {name:'San Pellegrino · flavored can',price:3},
     {name:'Sprite · can',price:2.5},
     {name:'Voss + Aquamin',price:4},
+    {name:'Fiji Water · bottle',price:4},
     {name:'Torres Chips · assorted flavors',price:4.5},
     {name:'Kettle Chips · 2 oz',price:2.5},
     {name:'Miss Vickie’s Chips · 1⅜ oz',price:2},

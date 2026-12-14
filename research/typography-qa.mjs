@@ -47,7 +47,7 @@ try {
     await page.setViewportSize({width,height});
     await page.evaluate(() => scrollTo(0,0));
     await page.screenshot({path:`research/type-after-${width}.png`});
-    for (const selector of ['#intro','#butcher','#visit']) {
+    for (const selector of ['#craft','#butcher','#visit']) {
       await page.locator(selector).scrollIntoViewIfNeeded();
       await page.screenshot({path:`research/type-${selector.slice(1)}-${width}.png`});
     }
@@ -59,18 +59,18 @@ try {
     await expect(page.locator('#order-dialog')).toBeVisible();
     await page.locator('#menu-search').fill('beef');
     await expect(page.locator('.menu-group li').first()).toBeVisible();
-    await page.locator('[data-order-link]').scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-order-link]')).toBeInViewport();
+    await page.locator('#order-dialog [data-order-link]').scrollIntoViewIfNeeded();
+    await expect(page.locator('#order-dialog [data-order-link]')).toBeInViewport();
     await audit(`menu ${width}x${height}`);
     if (width === 390) await page.screenshot({path:'research/type-menu-mobile.png'});
-    await page.locator('[data-order-link]').focus();
+    await page.locator('#order-dialog [data-order-link]').focus();
     await page.keyboard.press('Escape');
     await expect(page.locator('#order-dialog')).not.toBeVisible();
   }
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(() => scrollTo(0,0));
   await page.locator('.menu-toggle').click();
-  await page.locator('.mobile-menu-link').click();
+  await page.locator('#navigation [data-open-menu]').click();
   await expect(page.locator('#order-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.menu-toggle')).toBeFocused();
@@ -124,13 +124,13 @@ try {
       };
     });
     if (showcase.pinned) expect(showcase.height).toBeLessThanOrEqual(showcase.available);
-    else expect(showcase.overflow).toBe('auto');
+    else expect(showcase.overflow).toBe('visible');
   }
   await page.setViewportSize({width:1440,height:900});
   await page.locator('.hero-menu-link').click();
   await expect(page.locator('#order-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.locator('.hero-new-actions a').click();
+  await page.locator('#the-block').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-cutting-canvas]')).toHaveAttribute('data-scene-state','ready',{timeout:60000});
 } finally {
   const report = {layouts, findings: [...new Set(findings)], errors};

@@ -23,7 +23,7 @@ Build with `npm.cmd run build`. Serve the production build with `npm.cmd run pre
 
 Business content was checked against the original home, butcher, menu, gallery, and contact pages on December 7, 2026 (Asia/Singapore). New editorial headings and connecting copy support the redesign.
 
-The original menu page now links to Toast pickup ordering. The menu dialog contains 42 listed items across sandwiches, specials, sides/broth, and drinks/chips, with prices checked against the linked Toast menu. The original two-page printed menu embedded on the official site is also saved locally at public/assets/original-sandwich-menu.pdf and linked from the dialog. Prices are a dated snapshot; availability and allergen details should be confirmed with the shop or Toast. No checkout is simulated locally.
+The original menu page now links to Toast pickup ordering. The menu dialog contains 43 listed items across sandwiches, specials, sides/broth, and drinks/chips, with prices checked against the linked Toast menu. The original two-page printed menu embedded on the official site is also saved locally at public/assets/original-sandwich-menu.pdf and linked from the dialog. Prices are a dated snapshot; availability and allergen details should be confirmed with the shop or Toast. No checkout is simulated locally.
 
 The original brand's charcoal, light neutrals, warm photographic browns, and red accents inform the updated palette. The main red is deepened to burgundy for the redesign. The original logo is preserved.
 
@@ -75,3 +75,12 @@ The cutting ScrollTrigger is established before the lazy scene import or texture
 The hero uses responsive WebP derivatives (216,922 bytes desktop; 79,122 bytes mobile) of the preserved 2,226,207-byte PNG. Cutting textures are resized WebP assets. Run node research/optimize-images.mjs with the dev server running to regenerate these derivatives. Full-gallery elements are created when opened, and photography loading no longer blocks the menu or navigation.
 
 Run node research/motion-performance-qa.mjs against the development server for the named render-callback audit. In the same 1440×900 Chrome test, the original stage scheduled 61 callbacks per one-second idle/offscreen sample; the optimized stage scheduled zero in both. This measures eliminated idle work, not active-scene FPS. Run node research/motion-integration-qa.mjs for delayed textures, live motion preferences, context recovery, persisted-page lifecycle, map drag/cameras, inspector controls, and unavailable-resource fallbacks. Set QA_URL for a built preview or deployed site. The existing cutting, hero and typography checks also accept QA_URL.
+
+
+## December 14 UX audit
+
+The customer journey now prioritizes pickup ordering, calls and visits. See [the 30-point audit checklist](research/UX-AUDIT.md) for the full implementation and operational sources. The homepage has direct Toast links, local-time regular-hours indicators, a desktop meat grid with mobile carousel controls, a shorter skippable cutting sequence, real Toast sandwich photography, a larger gallery, a location map, visible visit tips and persistent mobile actions. The menu uses a single large scrolling area, and historical website/PDF links are no longer part of the ordering journey.
+
+Run node research/ux-audit-qa.mjs for the current audit checks; node research/typography-qa.mjs checks responsive typography, expanded scenes and enlarged text. research/cutting-qa.mjs and research/motion-integration-qa.mjs cover cutting/recovery behavior. Set QA_URL to test a built preview or production. Older scripts referring to the miniature shop are historical checks for the previous design.
+
+The pure regularShopStatus() function in src/shop-info.js uses America/Los_Angeles, not the visitor's timezone. Published regular hours and first-Tuesday closure are respected; holiday exceptions are not a live data feed. Menu prices were checked against Toast on December 14, 2026. Current inventory and pickup slots remain on Toast; meat pricing and reservations are handled by phone.
